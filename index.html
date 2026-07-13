@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hurry Sickness Self-Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F4EF;
+    --card:#FFFFFF;
+    --ink:#24313D;
+    --ink-soft:#5B6B79;
+    --teal:#3E7C74;
+    --teal-soft:#E3EEEC;
+    --amber:#B97F24;
+    --amber-soft:#F7ECD9;
+    --red:#A6533F;
+    --red-soft:#F5E4DF;
+    --line:#E3E1D9;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Source Sans 3',system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.55;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 96px}
+
+  /* ---------- header ---------- */
+  header{padding:64px 0 40px;text-align:left}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--teal);margin-bottom:16px;
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:500;font-size:clamp(30px,5.5vw,44px);
+    line-height:1.12;letter-spacing:-.01em;max-width:15ch;
+  }
+  .lede{margin-top:18px;color:var(--ink-soft);max-width:56ch}
+  .lede strong{color:var(--ink)}
+
+  .instructions{
+    margin-top:28px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px 24px;
+  }
+  .instructions p{font-size:15.5px;color:var(--ink-soft)}
+  .scale-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+  .scale-legend span{font-size:14px;color:var(--ink-soft)}
+  .scale-legend b{
+    font-family:'IBM Plex Mono',monospace;color:var(--teal);font-weight:500;margin-right:5px;
+  }
+
+  /* ---------- progress ---------- */
+  .progress-bar{
+    position:sticky;top:0;z-index:10;background:var(--paper);
+    padding:14px 0 10px;border-bottom:1px solid var(--line);
+  }
+  .progress-inner{max-width:760px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:14px}
+  .progress-track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:var(--teal);border-radius:3px;transition:width .4s ease}
+  .progress-label{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+
+  /* ---------- dimensions ---------- */
+  section.dim{margin-top:52px}
+  .dim-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .dim-num{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--teal);
+    letter-spacing:.1em;white-space:nowrap;
+  }
+  h2{font-family:'Fraunces',serif;font-weight:500;font-size:24px;line-height:1.2}
+  .dim-desc{color:var(--ink-soft);font-size:15.5px;font-style:italic;margin-bottom:22px;max-width:60ch}
+
+  .q{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin-bottom:14px;transition:border-color .25s ease;
+  }
+  .q.answered{border-color:#C8D9D6}
+  .q-text{margin-bottom:14px}
+  .q-text .qn{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);margin-right:8px;
+  }
+  .likert{display:flex;gap:8px}
+  .likert button{
+    flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:9px;
+    background:#FBFAF7;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;
+    color:var(--ink-soft);cursor:pointer;transition:all .15s ease;
+  }
+  .likert button:hover{border-color:var(--teal);color:var(--teal)}
+  .likert button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .likert button.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+  .likert-ends{display:flex;justify-content:space-between;margin-top:7px}
+  .likert-ends span{font-size:12.5px;color:var(--ink-soft)}
+
+  /* ---------- see results ---------- */
+  .cta-row{margin-top:44px;text-align:center}
+  .cta{
+    font-family:'Source Sans 3',sans-serif;font-size:17px;font-weight:700;
+    background:var(--ink);color:#fff;border:none;border-radius:999px;
+    padding:16px 40px;cursor:pointer;transition:background .2s ease, transform .15s ease;
+  }
+  .cta:hover:not(:disabled){background:#0F1A24;transform:translateY(-1px)}
+  .cta:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+  .cta:disabled{background:#B9BFC4;cursor:not-allowed}
+  .cta-hint{margin-top:10px;font-size:14px;color:var(--ink-soft)}
+
+  /* ---------- results ---------- */
+  #results{display:none;margin-top:64px}
+  #results.show{display:block;animation:fadeUp .5s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .total-card{
+    background:var(--ink);color:#F3F2ED;border-radius:var(--radius);
+    padding:34px 30px;text-align:center;
+  }
+  .total-card .eyebrow{color:#8FBDB5;margin-bottom:8px}
+  .total-num{font-family:'Fraunces',serif;font-size:64px;font-weight:500;line-height:1}
+  .total-num small{font-size:22px;color:#9AA7B1}
+  .total-band{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    font-size:14px;font-weight:700;letter-spacing:.02em;
+  }
+  .band-low{background:#DDEBE8;color:#2C5B54}
+  .band-mod{background:#F2E7CC;color:#7A5A1A}
+  .band-high{background:#F3DBCF;color:#8A4630}
+  .band-sev{background:#E9CFC9;color:#7C2F1E}
+  .total-note{margin-top:18px;font-size:15.5px;color:#CDD5DB;max-width:56ch;margin-left:auto;margin-right:auto;text-align:left}
+
+  h3.results-h{
+    font-family:'Fraunces',serif;font-weight:500;font-size:22px;margin:44px 0 6px;
+  }
+  .results-sub{color:var(--ink-soft);font-size:15px;margin-bottom:20px;max-width:62ch}
+
+  .dim-result{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 24px;margin-bottom:14px;
+  }
+  .dim-result-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .dim-result-name{font-weight:700;font-size:16.5px}
+  .dim-result-score{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--ink)}
+  .dim-result-score small{color:var(--ink-soft)}
+  .gauge{height:8px;background:var(--line);border-radius:4px;margin:12px 0 12px;overflow:hidden}
+  .gauge-fill{height:100%;border-radius:4px;width:0%;transition:width .8s ease}
+  .g-low{background:var(--teal)}
+  .g-mod{background:var(--amber)}
+  .g-high{background:var(--red)}
+  .dim-flag{
+    display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.03em;
+    padding:3px 10px;border-radius:999px;margin-bottom:8px;
+  }
+  .flag-attn{background:var(--red-soft);color:var(--red)}
+  .flag-watch{background:var(--amber-soft);color:var(--amber)}
+  .flag-ok{background:var(--teal-soft);color:var(--teal)}
+  .dim-comment{font-size:15.5px;color:var(--ink-soft)}
+  .dim-comment strong{color:var(--ink)}
+
+  .disclaimer{
+    margin-top:36px;border-left:3px solid var(--amber);
+    background:var(--amber-soft);border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 22px;font-size:14.5px;color:#6E5A2E;
+  }
+  .disclaimer b{color:#57461F}
+
+  .again-row{margin-top:34px;text-align:center}
+  .again{
+    background:none;border:1.5px solid var(--ink);border-radius:999px;color:var(--ink);
+    font-size:15px;font-weight:700;padding:12px 28px;cursor:pointer;transition:all .2s ease;
+  }
+  .again:hover{background:var(--ink);color:#fff}
+  .again:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+
+  footer{margin-top:70px;font-size:13.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:20px}
+
+  @media(max-width:520px){
+    .likert{gap:6px}
+    .likert button{min-height:42px;font-size:14px}
+    .total-num{font-size:52px}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" aria-hidden="true">
+  <div class="progress-inner">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 25 answered</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">A reflective tool · 25 statements · about 5 minutes</div>
+  <h1>The Hurry Sickness Self&#8209;Assessment</h1>
+  <p class="lede">For higher education &amp; student affairs professionals. This tool helps you reflect on how much <strong>hurry sickness</strong> — a chronic pattern of rushing, time urgency, and constant busyness — is present in your professional life. It is a <strong>reflective tool, not a diagnostic or clinically validated instrument</strong>.</p>
+
+  <div class="instructions">
+    <p>For each statement, choose how true it is of your experience <strong style="color:var(--ink)">over the past three months</strong>:</p>
+    <div class="scale-legend">
+      <span><b>1</b>Never / Strongly disagree</span>
+      <span><b>2</b>Rarely / Disagree</span>
+      <span><b>3</b>Sometimes / Neutral</span>
+      <span><b>4</b>Often / Agree</span>
+      <span><b>5</b>Almost always / Strongly agree</span>
+    </div>
+  </div>
+</header>
+
+<main id="quiz"></main>
+
+<div class="cta-row">
+  <button class="cta" id="seeResults" disabled>See my results</button>
+  <div class="cta-hint" id="ctaHint">Answer all 25 statements to see your results.</div>
+</div>
+
+<div id="results" aria-live="polite">
+  <div class="total-card">
+    <div class="eyebrow">Your total score</div>
+    <div class="total-num"><span id="totalNum">0</span><small> / 125</small></div>
+    <div class="total-band" id="totalBand"></div>
+    <p class="total-note" id="totalNote"></p>
+  </div>
+
+  <h3 class="results-h">Your five dimensions</h3>
+  <p class="results-sub">The cut scores below are logically constructed but empirically arbitrary — they have not been tested against real-world data. Read the score bands as general guides for reflection, not as validated thresholds. Any dimension scoring <strong>18 or higher</strong> merits focused attention, even if your total score is moderate.</p>
+
+  <div id="dimResults"></div>
+
+  <div class="disclaimer">
+    <b>Please keep in mind:</b> this self-assessment is a reflective and conversational tool. It has not undergone psychometric validation. It is not a substitute for professional medical or mental health evaluation. If your team's scores are consistently high, that points to a <b>cultural and structural problem, not an individual one</b> — a signal for leaders to examine staffing levels, availability expectations, and how success is defined and rewarded.
+  </div>
+
+  <div class="again-row">
+    <button class="cta" id="copyResults">Copy my results</button>
+    <button class="again" id="startOver" style="margin-left:12px">Start over</button>
+    <div class="cta-hint" id="copyHint" style="display:none">Results copied — you can now paste them into an email, document, or message.</div>
+  </div>
+</div>
+
+<footer>
+  The Hurry Sickness Self-Assessment for Higher Education &amp; Student Affairs Professionals. Your answers stay on this page — nothing is saved or sent anywhere.
+</footer>
+
+</div>
+
+<script>
+const DIMENSIONS = [
+  {
+    name: "Chronic Time Urgency",
+    desc: "The internal experience of constant rushing and pressure, even when there is no objective need to hurry.",
+    items: [
+      "I feel a sense of urgency or internal pressure even when nothing on my calendar is actually urgent.",
+      "I become irritated or anxious when meetings, conversations, or processes move more slowly than I'd like.",
+      "I multitask during meetings, student appointments, or conversations because doing one thing at a time feels like \u201cwasting time.\u201d",
+      "I rush through routine tasks (eating lunch, walking across campus, responding to colleagues) even when there is no deadline.",
+      "When I finish one task, I immediately jump to the next without pausing, reflecting, or acknowledging what I completed."
+    ],
+    comments: {
+      low: "Time pressure does not seem to dominate your inner experience. Protect the pauses and rhythms that are working for you.",
+      mod: "Some internal urgency is present. Notice when you rush without a real reason — that awareness is the first step.",
+      high: "<strong>Focused attention recommended.</strong> Constant internal urgency is a core sign of hurry sickness. Build intentional \u201cmargin\u201d into your schedule — buffer time valued for its own sake, not as fuel for more work."
+    }
+  },
+  {
+    name: "Always-On Availability",
+    desc: "The degree to which the \u201cideal worker\u201d norm — endless availability and devotion to the job — has been internalized.",
+    items: [
+      "I check and respond to work email or messages outside of working hours, including evenings, weekends, or vacations.",
+      "I feel guilty or anxious when I am unreachable or disconnected from work, even briefly.",
+      "I hesitate to use my vacation time, or I work while officially \u201coff.\u201d",
+      "I believe that being constantly available makes me appear more committed or valuable to my institution.",
+      "I hide or downplay personal or family responsibilities so that I appear fully dedicated to my job."
+    ],
+    comments: {
+      low: "You seem to hold reasonably healthy boundaries between work and personal life. Keep protecting them.",
+      mod: "The \u201calways available\u201d expectation is starting to shape your habits. Watch for guilt about disconnecting — it is a warning sign.",
+      high: "<strong>Focused attention recommended.</strong> You have internalized the \u201cideal worker\u201d norm. Negotiate explicit availability norms with your supervisor; the research is clear that these expectations are institutionally created and must be institutionally dismantled."
+    }
+  },
+  {
+    name: "Busyness as Identity and Status",
+    desc: "The glorification of a full calendar and the equation of busyness with professional worth.",
+    items: [
+      "I feel uncomfortable, unproductive, or guilty when I have unscheduled time during the workday.",
+      "When colleagues ask how I'm doing, my default answer involves how busy or overwhelmed I am.",
+      "I judge my own effectiveness by the volume of activity I complete rather than the quality or impact of my work.",
+      "I take on additional commitments even when my plate is full, because saying no feels like professional failure.",
+      "I secretly (or openly) view an overloaded schedule as evidence that I am needed and successful."
+    ],
+    comments: {
+      low: "Your sense of professional worth does not seem tied to being busy. That is a real strength in this field.",
+      mod: "Busyness is starting to blend into your identity. Try answering \u201chow are you?\u201d without mentioning your workload.",
+      high: "<strong>Focused attention recommended.</strong> A full calendar has become part of how you measure your own value. Redefine your personal metrics of success around the quality and impact of your work rather than the volume of activity."
+    }
+  },
+  {
+    name: "Physical and Emotional Strain",
+    desc: "The bodily and emotional symptoms of sustained hyperarousal associated with chronic hurry.",
+    items: [
+      "I experience physical symptoms of stress — headaches, muscle tension, elevated heart rate, digestive issues, or trouble sleeping — during high-pressure periods at work.",
+      "I feel emotionally exhausted or depleted at the end of a typical workday.",
+      "I notice myself becoming more cynical or detached about my work, my institution, or the students I serve.",
+      "I have difficulty relaxing or \u201cturning off\u201d work thoughts during evenings, weekends, or time off.",
+      "I feel that no matter how much I accomplish, it is never enough."
+    ],
+    comments: {
+      low: "Your body and emotions do not appear to be carrying a heavy load from work right now.",
+      mod: "Some strain is showing. Treat these signals seriously before they grow — rest is prevention, not reward.",
+      high: "<strong>Focused attention recommended.</strong> Treat these as early warning signs of burnout. Use available wellness resources, consider whether a workload conversation is needed, and if physical or emotional symptoms are significant, consult a healthcare professional."
+    }
+  },
+  {
+    name: "Erosion of Presence and Relational Quality",
+    desc: "The impact of hurry on the relational core of the profession — mentorship, care, and deep work with students and colleagues.",
+    items: [
+      "I rush or shorten interactions with students because of time pressure, even when they seem to need more from me.",
+      "I find it difficult to be fully present in conversations because I'm mentally rehearsing what's next on my list.",
+      "I have less time and energy for the mentoring, relationship-building, or developmental work that drew me to this field.",
+      "I skip or postpone strategic thinking, reflection, or creative problem-solving because urgent tasks always come first.",
+      "Colleagues, students, or family members have commented that I seem rushed, distracted, or hard to reach."
+    ],
+    comments: {
+      low: "You are still able to be present with the people your work exists for. That presence is the heart of the profession.",
+      mod: "Hurry is beginning to reach your relationships and your deep work. Notice which interactions you rush most.",
+      high: "<strong>Focused attention recommended.</strong> Hurry is now costing the profession its core purpose — presence with students and colleagues. Supportive, synergistic supervision conversations can help you re-prioritize relational work."
+    }
+  }
+];
+
+const TOTAL_BANDS = [
+  { max: 50,  cls: "band-low",  label: "Low hurry sickness",
+    note: "Your relationship with time and work appears largely sustainable. Protect the boundaries and rhythms that are working." },
+  { max: 75,  cls: "band-mod",  label: "Moderate hurry sickness",
+    note: "Patterns of urgency and busyness are present and worth attention. Look at your highest-scoring dimension below for where to begin." },
+  { max: 100, cls: "band-high", label: "High hurry sickness",
+    note: "Chronic hurry is likely affecting your well-being and the quality of your work. Consider structural changes — not just personal time management — and conversations with your supervisor." },
+  { max: 125, cls: "band-sev",  label: "Severe hurry sickness",
+    note: "Your pattern of responses suggests significant risk of burnout and health consequences. Prioritize institutional support and boundary restoration, and if physical or emotional symptoms are significant, consult a healthcare professional." }
+];
+
+const answers = new Array(25).fill(0);
+const quiz = document.getElementById("quiz");
+let qIndex = 0;
+
+DIMENSIONS.forEach((dim, d) => {
+  const sec = document.createElement("section");
+  sec.className = "dim";
+  sec.innerHTML = `
+    <div class="dim-head">
+      <span class="dim-num">DIMENSION ${d+1} / 5</span>
+      <h2>${dim.name}</h2>
+    </div>
+    <p class="dim-desc">${dim.desc}</p>`;
+  dim.items.forEach((text) => {
+    const i = qIndex++;
+    const q = document.createElement("div");
+    q.className = "q";
+    q.innerHTML = `
+      <p class="q-text"><span class="qn">${String(i+1).padStart(2,"0")}</span>${text}</p>
+      <div class="likert" role="radiogroup" aria-label="Statement ${i+1}">
+        ${[1,2,3,4,5].map(v => `<button type="button" data-q="${i}" data-v="${v}" role="radio" aria-checked="false">${v}</button>`).join("")}
+      </div>
+      <div class="likert-ends"><span>Never</span><span>Almost always</span></div>`;
+    sec.appendChild(q);
+  });
+  quiz.appendChild(sec);
+});
+
+quiz.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-q]");
+  if (!btn) return;
+  const i = +btn.dataset.q, v = +btn.dataset.v;
+  answers[i] = v;
+  const group = btn.parentElement;
+  group.querySelectorAll("button").forEach(b => {
+    b.classList.toggle("sel", b === btn);
+    b.setAttribute("aria-checked", b === btn ? "true" : "false");
+  });
+  group.closest(".q").classList.add("answered");
+  updateProgress();
+});
+
+const fill = document.getElementById("progressFill");
+const label = document.getElementById("progressLabel");
+const seeBtn = document.getElementById("seeResults");
+const hint = document.getElementById("ctaHint");
+
+function updateProgress(){
+  const done = answers.filter(a => a > 0).length;
+  fill.style.width = (done/25*100) + "%";
+  label.textContent = done + " / 25 answered";
+  seeBtn.disabled = done < 25;
+  hint.textContent = done < 25
+    ? `Answer all 25 statements to see your results (${25-done} left).`
+    : "All set — see your results below.";
+}
+
+function dimBand(score){
+  if (score >= 18) return { cls:"g-high", flagCls:"flag-attn", flag:"Focused attention", key:"high" };
+  if (score >= 11) return { cls:"g-mod",  flagCls:"flag-watch", flag:"Worth watching",  key:"mod"  };
+  return              { cls:"g-low",  flagCls:"flag-ok",   flag:"Sustainable",     key:"low"  };
+}
+
+seeBtn.addEventListener("click", () => {
+  const total = answers.reduce((a,b)=>a+b,0);
+  document.getElementById("totalNum").textContent = total;
+  const band = TOTAL_BANDS.find(b => total <= b.max);
+  const tb = document.getElementById("totalBand");
+  tb.className = "total-band " + band.cls;
+  tb.textContent = band.label;
+  document.getElementById("totalNote").textContent = band.note;
+
+  const holder = document.getElementById("dimResults");
+  holder.innerHTML = "";
+  DIMENSIONS.forEach((dim, d) => {
+    const score = answers.slice(d*5, d*5+5).reduce((a,b)=>a+b,0);
+    const b = dimBand(score);
+    const el = document.createElement("div");
+    el.className = "dim-result";
+    el.innerHTML = `
+      <div class="dim-result-top">
+        <span class="dim-result-name">${d+1}. ${dim.name}</span>
+        <span class="dim-result-score">${score} <small>/ 25</small></span>
+      </div>
+      <div class="gauge"><div class="gauge-fill ${b.cls}" data-w="${score/25*100}"></div></div>
+      <span class="dim-flag ${b.flagCls}">${b.flag}</span>
+      <p class="dim-comment">${dim.comments[b.key]}</p>`;
+    holder.appendChild(el);
+  });
+
+  const res = document.getElementById("results");
+  res.classList.add("show");
+  requestAnimationFrame(() => {
+    holder.querySelectorAll(".gauge-fill").forEach(g => g.style.width = g.dataset.w + "%");
+  });
+  res.scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+document.getElementById("copyResults").addEventListener("click", () => {
+  const total = answers.reduce((a,b)=>a+b,0);
+  const band = TOTAL_BANDS.find(b => total <= b.max);
+  const strip = (html) => html.replace(/<[^>]*>/g, "");
+
+  let text = "THE HURRY SICKNESS SELF-ASSESSMENT\n";
+  text += "For Higher Education & Student Affairs Professionals\n";
+  text += "Date: " + new Date().toLocaleDateString() + "\n\n";
+  text += "TOTAL SCORE: " + total + " / 125 — " + band.label + "\n";
+  text += band.note + "\n\n";
+  text += "DIMENSION SCORES\n";
+  DIMENSIONS.forEach((dim, d) => {
+    const score = answers.slice(d*5, d*5+5).reduce((a,b)=>a+b,0);
+    const b = dimBand(score);
+    text += "\n" + (d+1) + ". " + dim.name + ": " + score + " / 25 (" + b.flag + ")\n";
+    text += strip(dim.comments[b.key]) + "\n";
+  });
+  text += "\nNote: The cut scores in this self-assessment are logically constructed but empirically arbitrary — they have not been tested against real-world data. Read the score bands as general guides for reflection, not as validated thresholds.\n";
+  text += "This is a reflective tool, not a diagnostic or clinically validated instrument, and it is not a substitute for professional medical or mental health evaluation.\n";
+
+  const showHint = () => {
+    const h = document.getElementById("copyHint");
+    h.style.display = "block";
+    const btn = document.getElementById("copyResults");
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = "Copy my results"; h.style.display = "none"; }, 3000);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showHint).catch(() => fallbackCopy(text, showHint));
+  } else {
+    fallbackCopy(text, showHint);
+  }
+});
+
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){ alert("Copy failed — please select and copy the results manually."); }
+  document.body.removeChild(ta);
+}
+
+document.getElementById("startOver").addEventListener("click", () => {
+  answers.fill(0);
+  quiz.querySelectorAll("button[data-q]").forEach(b => { b.classList.remove("sel"); b.setAttribute("aria-checked","false"); });
+  quiz.querySelectorAll(".q").forEach(q => q.classList.remove("answered"));
+  document.getElementById("results").classList.remove("show");
+  updateProgress();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+updateProgress();
+</script>
+</body>
+</html>
